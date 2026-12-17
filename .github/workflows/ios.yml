@@ -1,0 +1,79 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  app:
+    name: Build unsigned app
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --disable-analytics && flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+      - name: Package
+        run: |
+          mkdir -p ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          cd ipa && zip -qry ../Kernleaf-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kernleaf-iPhone-unsigned
+          path: Kernleaf-unsigned.ipa
+          if-no-files-found: error
+
+  simulator:
+    name: Test on a simulated iPhone
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --disable-analytics && flutter pub get
+      - name: Start a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build first, so screenshots cover only the test
+        run: flutter build ios --simulator --debug
+      - name: Run the reader test
+        run: |
+          mkdir -p shots
+          (i=100; while true; do xcrun simctl io "$UDID" screenshot "shots/$i.png" >/dev/null 2>&1; i=$((i+1)); sleep 4; done) &
+          SHOTS=$!
+          flutter test integration_test/reader_test.dart -d "$UDID" && RESULT=0 || RESULT=$?
+          kill $SHOTS || true
+          exit $RESULT
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-screenshots
+          path: shots

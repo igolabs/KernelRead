@@ -1,0 +1,69 @@
+{
+ "@context": "https://readium.org/webpub-manifest/context.jsonld",
+ "metadata": {
+  "@type": "http://schema.org/Book",
+  "conformsTo": "https://readium.org/webpub-manifest/profiles/epub",
+  "identifier": "urn:kernleaf:welcome",
+  "title": "The Lamplighter's Margin",
+  "author": "Kernleaf",
+  "language": "en",
+  "readingProgression": "ltr"
+ },
+ "links": [
+  {
+   "rel": "self",
+   "href": "manifest.json",
+   "type": "application/webpub+json"
+  },
+  {
+   "href": "positions.json",
+   "type": "application/vnd.readium.position-list+json"
+  }
+ ],
+ "readingOrder": [
+  {
+   "href": "chapter1.xhtml",
+   "type": "application/xhtml+xml",
+   "title": "Welcome to Kernleaf"
+  },
+  {
+   "href": "chapter2.xhtml",
+   "type": "application/xhtml+xml",
+   "title": "The Last Lamp on Quill Street"
+  },
+  {
+   "href": "chapter3.xhtml",
+   "type": "application/xhtml+xml",
+   "title": "A Letter from the Council"
+  },
+  {
+   "href": "chapter4.xhtml",
+   "type": "application/xhtml+xml",
+   "title": "What Was Written in the Space"
+  }
+ ],
+ "resources": [
+  {
+   "href": "style.css",
+   "type": "text/css"
+  }
+ ],
+ "toc": [
+  {
+   "href": "chapter1.xhtml",
+   "title": "Welcome to Kernleaf"
+  },
+  {
+   "href": "chapter2.xhtml",
+   "title": "The Last Lamp on Quill Street"
+  },
+  {
+   "href": "chapter3.xhtml",
+   "title": "A Letter from the Council"
+  },
+  {
+   "href": "chapter4.xhtml",
+   "title": "What Was Written in the Space"
+  }
+ ]
+}

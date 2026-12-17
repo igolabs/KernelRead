@@ -1,0 +1,4 @@
+body { font-family: Georgia, serif; line-height: 1.4; }
+h1 { font-size: 1.6em; margin: 1.5em 0 1em; text-align: left; line-height: 1.2; }
+p { margin: 0; text-indent: 1.2em; }
+h1 + p { text-indent: 0; }
