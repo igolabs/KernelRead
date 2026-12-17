@@ -72,6 +72,10 @@ jobs:
           flutter test integration_test/reader_test.dart -d "$UDID" && RESULT=0 || RESULT=$?
           kill $SHOTS || true
           exit $RESULT
+      - name: Check each look really reached the page
+        run: |
+          python3 -m venv venv && venv/bin/pip install -q pillow
+          venv/bin/python tool/check_screenshots.py shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
